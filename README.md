@@ -35,6 +35,13 @@ npm install
 npm run dev
 ```
 
+## Contact Form Email Setup
+The contact form sends a formatted inquiry email to your inbox and a thank-you email to the sender using Resend. No database is used.
+
+1. Verify your sending domain in [Resend](https://resend.com/domains) and create an API key.
+2. Add `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL` to your Vercel project environment variables. `CONTACT_FROM_EMAIL` must use your verified domain, for example `AscardX Era <contact@your-verified-domain.com>`.
+3. For local API testing, copy `.env.example` to `.env.local`, replace the example values, and run `vercel dev` (install the Vercel CLI if needed). The Vite dev server alone does not run Vercel API functions.
+
 ## Production Build & Vercel Deploy
 ```bash
 npm run build
@@ -49,4 +56,4 @@ Update these placeholders in `src/data/company.ts`:
 - `contactPlaceholders.hours` — Business hours & time zone
 - `contactPlaceholders.linkedin` / `social` — Verified social links
 - `EDUCATIONAL_INITIATIVE.schedulePlaceholder` — Upcoming free workshop schedule (when available)
-- Connect the Contact Form (`src/pages/ContactPage.tsx`) to your CRM API/webhook or email service.
+- Configure the Resend environment variables above to enable contact form delivery.

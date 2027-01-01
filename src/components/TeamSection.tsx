@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Info, Linkedin, Mail, UserRound } from 'lucide-react';
+import { ArrowRight, ExternalLink, Info, Mail, UserRound } from 'lucide-react';
 import { TEAM_MEMBERS } from '../data/team';
 import { Reveal } from './Reveal';
 import { TiltCard3D } from './TiltCard3D';
@@ -138,14 +138,14 @@ export const TeamSection: React.FC<TeamSectionProps> = ({ variant = 'about' }) =
                           aria-label={`${member.role} LinkedIn`}
                           className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-brand hover:text-brand"
                         >
-                          <Linkedin className="h-3.5 w-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       ) : (
                         <span
                           title="Verified LinkedIn link to be added"
                           className="flex h-8 w-8 items-center justify-center rounded-lg border border-dashed border-slate-200 text-slate-300"
                         >
-                          <Linkedin className="h-3.5 w-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </span>
                       )}
                       {member.email && (

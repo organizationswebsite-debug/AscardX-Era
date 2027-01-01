@@ -8,6 +8,7 @@ import {
   Copy,
   Globe,
   Info,
+  LoaderCircle,
   Lock,
   Mail,
   MapPin,
@@ -42,6 +43,7 @@ export const ContactPage: React.FC = () => {
   const [serviceSlug, setServiceSlug] = useState(initialService);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -66,14 +68,49 @@ export const ContactPage: React.FC = () => {
     .filter(Boolean)
     .join('\n');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
       setError('Please complete your name, email address, and inquiry details.');
       return;
     }
     setError('');
-    setSubmitted(true);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inquiryType,
+          name,
+          organization,
+          email,
+          phone,
+          service: inquiryType === 'initiative' ? '' : selectedServiceName,
+          message,
+        }),
+      });
+      const result: unknown = await response.json();
+      const responseError =
+        typeof result === 'object' &&
+        result !== null &&
+        'error' in result &&
+        typeof result.error === 'string'
+          ? result.error
+          : null;
+
+      if (!response.ok) {
+        setError(responseError ?? 'We could not send your inquiry. Please try again.');
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setError('We could not reach the mail service. Please try again in a moment.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopy = async () => {
@@ -124,10 +161,11 @@ export const ContactPage: React.FC = () => {
                     </span>
                     <div>
                       <h2 className="font-display text-2xl font-bold text-ink">
-                        Inquiry Draft Ready
+                        Inquiry Sent
                       </h2>
                       <p className="mt-1 text-sm text-slate-600">
-                        This front-end inquiry preview has validated and structured your request.
+                        Thank you for contacting AscardX Era. We’ve received your inquiry and sent
+                        a confirmation email to {email}.
                       </p>
                     </div>
                   </div>
@@ -135,10 +173,8 @@ export const ContactPage: React.FC = () => {
                   <div className="flex items-start gap-2.5 rounded-xl border border-brand/25 bg-brand-50 p-4 text-xs leading-relaxed text-slate-700">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                     <span>
-                      <strong>Integration Note:</strong> Connect this form to your AscardX Era
-                      CRM API endpoint or verified email service before launch to deliver
-                      submissions automatically. In the meantime, you can copy the formatted
-                      summary below.
+                      A formatted copy of your inquiry is below. We’ll be in touch as soon as
+                      possible.
                     </span>
                   </div>
 
@@ -303,12 +339,16 @@ export const ContactPage: React.FC = () => {
                   )}
 
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <button type="submit" className="btn-primary">
-                      <Send className="h-4 w-4" />
-                      Prepare Inquiry
+                    <button type="submit" className="btn-primary" disabled={isSubmitting}>
+                      {isSubmitting ? (
+                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Send className="h-4 w-4" />
+                      )}
+                      {isSubmitting ? 'Sending Inquiry...' : 'Send Inquiry'}
                     </button>
                     <p className="text-[11px] text-slate-500">
-                      Front-end preview ready for CRM webhook / API integration.
+                      You’ll receive an email confirmation after submitting.
                     </p>
                   </div>
                 </form>
